@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Churn Risk — Customer Prediction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@500;700&family=JetBrains+Mono:wght@400;500;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="page-header">
+  <div class="header-inner">
+    <span class="eyebrow">Churn risk model</span>
+    <div class="status-pill" id="statusPill">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Checking API&hellip;</span>
+    </div>
+  </div>
+  <h1>Will this customer stay?</h1>
+  <p class="subhead">Enter a customer&rsquo;s account details to predict their risk of leaving next month.</p>
+</header>
+
+<main class="layout">
+
+  <section class="card form-card" aria-labelledby="formTitle">
+    <h2 id="formTitle">Customer details</h2>
+
+    <form id="predictForm" novalidate>
+
+      <fieldset>
+        <legend>Account</legend>
+
+        <div class="field">
+          <label for="tenure">Tenure <span class="unit">months</span></label>
+          <input type="number" id="tenure" min="0" max="100" step="1" value="2" required>
+        </div>
+
+        <div class="field">
+          <label for="monthlyCharges">Monthly charges <span class="unit">USD</span></label>
+          <input type="number" id="monthlyCharges" min="0" step="0.01" value="95.00" required>
+        </div>
+
+        <div class="field">
+          <label for="totalCharges">Total charges to date <span class="unit">USD</span></label>
+          <input type="number" id="totalCharges" min="0" step="0.01" value="190.00" required>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contract &amp; services</legend>
+
+        <div class="field">
+          <label for="contract">Contract type</label>
+          <select id="contract" required>
+            <option value="Month-to-month" selected>Month-to-month</option>
+            <option value="One year">One year</option>
+            <option value="Two year">Two year</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="internetService">Internet service</label>
+          <select id="internetService" required>
+            <option value="Fiber optic" selected>Fiber optic</option>
+            <option value="DSL">DSL</option>
+            <option value="No">No internet service</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="onlineSecurity">Online security add-on</label>
+          <select id="onlineSecurity" required>
+            <option value="No" selected>No</option>
+            <option value="Yes">Yes</option>
+            <option value="No internet service">No internet service</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="techSupport">Tech support add-on</label>
+          <select id="techSupport" required>
+            <option value="No" selected>No</option>
+            <option value="Yes">Yes</option>
+            <option value="No internet service">No internet service</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <button type="submit" id="predictBtn" class="btn-predict">
+        <span class="btn-label">Predict risk</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+    </form>
+  </section>
+
+  <section class="card result-card" aria-live="polite">
+    <h2>Prediction</h2>
+
+    <div class="result-body">
+
+      <div id="resultEmpty" class="result-state is-visible">
+        <svg class="gauge gauge-dim" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="gauge-track" cx="100" cy="100" r="85"></circle>
+        </svg>
+        <p class="result-hint">Fill in the form and predict risk to see it here.</p>
+      </div>
+
+      <div id="resultLoading" class="result-state">
+        <div class="spinner-ring" aria-hidden="true"></div>
+        <p class="result-hint">Running the model&hellip;</p>
+      </div>
+
+      <div id="resultError" class="result-state">
+        <p class="error-title">Can&rsquo;t reach the prediction API</p>
+        <p class="error-detail" id="errorDetail"></p>
+      </div>
+
+      <div id="resultReady" class="result-state">
+        <svg class="gauge" viewBox="0 0 200 200" id="gaugeSvg" aria-hidden="true">
+          <circle class="gauge-track" cx="100" cy="100" r="85"></circle>
+          <circle class="gauge-fill" id="gaugeFill" cx="100" cy="100" r="85"></circle>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-value" id="gaugeValue">0%</div>
+          <div class="gauge-caption">churn probability</div>
+        </div>
+        <div class="result-label" id="resultLabel">&mdash;</div>
+        <p class="result-note">Based on tenure, billing, contract, and service factors.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="page-footer">
+  <span>Random Forest &middot; 8 features &middot; <span id="apiBaseFooter"></span></span>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
